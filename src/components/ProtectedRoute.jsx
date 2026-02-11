@@ -1,35 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
-import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
-import { auth } from '../firebase/config';
-import { Button, Spin, Typography, Card } from 'antd';
+import React, { useState } from 'react';
+import { Button, Card, Typography } from 'antd';
 
 const { Title, Paragraph } = Typography;
 
 const ProtectedRoute = ({ children }) => {
+    // Simple mock auth state for now since Firebase is removed.
+    // In a real Supabase app, we would use supabase.auth.getSession() here.
     const [user, setUser] = useState(null);
-    const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-            setUser(currentUser);
-            setLoading(false);
-        });
-        return () => unsubscribe();
-    }, []);
-
-    const handleLogin = async () => {
-        const provider = new GoogleAuthProvider();
-        try {
-            await signInWithPopup(auth, provider);
-        } catch (error) {
-            console.error("Login failed", error);
-        }
+    const handleLogin = () => {
+        // Mock Login
+        setUser({ uid: 'mock-user', displayName: 'Caregiver' });
     };
-
-    if (loading) {
-        return <div style={{ height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}><Spin size="large" /></div>;
-    }
 
     if (!user) {
         return (
@@ -38,10 +20,7 @@ const ProtectedRoute = ({ children }) => {
                     <Title level={3} style={{ color: '#D32F2F' }}>Caregiver Access</Title>
                     <Paragraph>Please sign in to verify you are a family member.</Paragraph>
                     <Button type="primary" size="large" onClick={handleLogin} style={{ width: '100%', marginBottom: 16 }}>
-                        Sign in with Google
-                    </Button>
-                    <Button size="large" onClick={() => setUser({ uid: 'guest', displayName: 'Guest Caregiver' })} style={{ width: '100%' }}>
-                        Enter as Guest (Skip Login)
+                        Enter Caregiver Mode
                     </Button>
                 </Card>
             </div>

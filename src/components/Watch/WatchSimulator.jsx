@@ -85,7 +85,7 @@ const WatchSimulator = ({ vitals, isUnstable, simulatedTime }) => {
             </div>
 
             {/* Animation Style */}
-            <style jsx global>{`
+            <style>{`
                 @keyframes pulse {
                     0% { transform: scale(1); }
                     50% { transform: scale(1.2); }

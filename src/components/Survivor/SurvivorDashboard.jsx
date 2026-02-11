@@ -25,7 +25,7 @@ const SurvivorDashboard = () => {
     const { dueMeds, refresh } = useMedicineAlert(simulatedTime);
 
     // 1. Head Pose Navigation (Replaces EyeTracker)
-    const { headCursor, isBlinking, loading, error } = useHeadTracker(true);
+    const { headCursor, isBlinking, loading, error, debugStatus } = useHeadTracker(true);
     const [paused, setPaused] = useState(false);
     const togglePause = () => setPaused(!paused);
 
@@ -86,7 +86,7 @@ const SurvivorDashboard = () => {
                     <div style={{ color: 'red', fontWeight: 'bold' }}>ERROR: {error}</div>
                 ) : (
                     <>
-                        <div>Status: {loading ? "LOADING..." : (paused ? "HEAD DETECTION PAUSED" : "ACTIVE")}</div>
+                        <div>Status: {debugStatus}</div>
                         <div>Cursor: {headCursor ? `${Math.round(headCursor.x)}, ${Math.round(headCursor.y)}` : "NULL"}</div>
                         <div>Focus: {focusedElementId || "NONE"}</div>
                     </>
@@ -143,7 +143,6 @@ const SurvivorDashboard = () => {
                         <EmergencyOverlay vitals={vitals} onCancel={resumeAuto} />
                     ) : (
                         <>
-                            {/* Pass SMOOTHED position to overlay. We handle pause visually here too if needed, but FAB is better */}
                             <EyeOverlay cursorPos={smoothedPos} paused={paused} onTogglePause={togglePause} />
 
                             <CommunicationGrid

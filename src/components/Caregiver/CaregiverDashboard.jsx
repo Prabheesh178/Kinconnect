@@ -7,6 +7,7 @@ import { useGemini } from '../../hooks/useGemini';
 import { compressImage } from '../../utils/imageOptimizer';
 import { useTiles } from '../../hooks/useTiles';
 import { useAccessibilityAudio } from '../../hooks/useAccessibilityAudio';
+import { uploadImage } from '../../lib/supabase';
 
 const { Header, Content } = Layout;
 const { Title } = Typography;
@@ -53,22 +54,27 @@ const CaregiverDashboard = () => {
         setAiLabel(label);
     };
 
+    // AI Labeling Trigger
+
     const handleSaveTile = async (finalLabel) => {
         if (!currentFile) return;
 
-        const hide = message.loading('Saving tile locally...', 0);
+        const hide = message.loading('Uploading and saving to cloud...', 0);
         try {
-            // Save to IndexedDB (No Cloud Upload needed!)
-            await addTile(finalLabel, currentFile);
+            // 1. Upload Image to Supabase Storage
+            const publicUrl = await uploadImage(currentFile);
+
+            // 2. Save Tile Metadata to Supabase DB
+            await addTile(finalLabel, publicUrl, 'Custom'); // Updated addTile signature in useTiles
             playSuccessChime();
 
-            message.success('Tile created locally!');
+            message.success('Tile synced to cloud!');
             setModalVisible(false);
             setCurrentFile(null);
             setAiLabel("");
         } catch (error) {
             console.error("Error saving tile:", error);
-            message.error("Failed to save tile locally.");
+            message.error("Failed to upload/save tile.");
         } finally {
             hide();
         }
@@ -100,7 +106,7 @@ const CaregiverDashboard = () => {
                                     cover={<img alt={item.label} src={item.imageUrl} style={{ height: 120, objectFit: 'cover' }} />}
                                     styles={{ body: { padding: 12 } }}
                                     actions={[
-                                        <DeleteOutlined key="delete" style={{ color: 'red' }} onClick={() => handleDeleteTile(item.id)} />
+                                        !item.is_system && <DeleteOutlined key="delete" style={{ color: 'red' }} onClick={() => handleDeleteTile(item.id)} />
                                     ]}
                                 >
                                     <Card.Meta title={item.label} />

@@ -1,4 +1,4 @@
-import { ConfigProvider } from 'antd';
+import { ConfigProvider, App } from 'antd';
 
 const ThemeConfig = ({ children }) => {
     return (
@@ -17,7 +17,9 @@ const ThemeConfig = ({ children }) => {
                 }
             }}
         >
-            {children}
+            <App>
+                {children}
+            </App>
         </ConfigProvider>
     );
 };

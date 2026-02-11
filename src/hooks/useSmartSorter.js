@@ -7,7 +7,7 @@ const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
 // Check if simulatedTime is date or just assume hook handles it if undefined
 export const useSmartSorter = (simulatedTime, dueMeds = []) => {
-    const { tiles, loading: tilesLoading } = useTiles();
+    const { tiles, loading: tilesLoading, error: tilesError } = useTiles();
     const [sortedTiles, setSortedTiles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -147,5 +147,5 @@ export const useSmartSorter = (simulatedTime, dueMeds = []) => {
         sortTiles();
     }, [tiles, tilesLoading, simulatedTime, dueMeds]); // Add dueMeds dep
 
-    return { sortedTiles, loading, error };
+    return { sortedTiles, loading, error: error || tilesError };
 };

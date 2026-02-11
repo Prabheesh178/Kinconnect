@@ -5,7 +5,8 @@ import { useAccessibilityAudio } from '../../hooks/useAccessibilityAudio';
 
 const { Text } = Typography;
 
-const TileButton = ({ label, imageUrl, onClick, style }) => {
+const TileButton = (props) => {
+    const { label, imageUrl, emoji, onClick, style } = props;
     const [active, setActive] = useState(false);
     const { speak } = useSpeech();
     const { playActionClick, playEmergencyAlert } = useAccessibilityAudio();
@@ -104,17 +105,26 @@ const TileButton = ({ label, imageUrl, onClick, style }) => {
                 justifyContent: 'center',
                 padding: '20px 20px 0 20px'
             }}>
-                <img
-                    src={imageUrl}
-                    alt={label}
-                    style={{
-                        width: '80%',
-                        height: '80%',
-                        objectFit: 'contain',
-                        // Invert color if it uses dark icons on black bg, but emojis/blobs should be fine.
-                        // For the emoji blobs we made, they are black bg, white text.
-                    }}
-                />
+                {imageUrl ? (
+                    <img
+                        src={imageUrl}
+                        alt={label}
+                        style={{
+                            width: '80%',
+                            height: '80%',
+                            objectFit: 'contain',
+                        }}
+                    />
+                ) : (
+                    <div style={{ fontSize: '80px', lineHeight: 1 }}>
+                        {/* Fallback or Emoji prop if passed, but currently we rely on imageUrl. 
+                            We need to pass 'emoji' prop or handle it. 
+                            Let's assume the parent passes 'emoji' in 'imageUrl' for now? 
+                            No, better to allow an 'emoji' prop.
+                        */}
+                        {emoji || "❓"}
+                    </div>
+                )}
             </div>
 
             {/* Label Area */}

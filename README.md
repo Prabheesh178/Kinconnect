@@ -1,68 +1,100 @@
-# **KinConnect: AI-Powered Assistive Communication 🧠💬**
+KinConnect: Agentic AI for Assistive Communication 🧠💬
 
-**Experimental Learning Project | Woxsen University | B.Tech CSE (AI/ML)**
+Experimental Learning Project | Woxsen University | B.Tech CSE (AI/ML)
 
-KinConnect is a zero-cognitive-load communication suite designed for post-stroke aphasia survivors. By combining **Agentic AI (Gemini 2.0)** with **Computer Vision (MediaPipe)**, the system restores independence to users who cannot use traditional touch interfaces or verbal speech.
+KinConnect is a zero-cognitive-load communication ecosystem designed for post-stroke survivors suffering from Aphasia and Hemiparesis. By integrating Gemini 2.0 Agentic AI with MediaPipe Computer Vision, the system enables hands-free communication through head-motion tracking and semantic UI adaptation.
 
-## **🚩 The Problem**
+🚩 The Problem: "The Interaction Barrier"
 
-Stroke survivors often suffer from **Aphasia** (loss of speech) and **Motor Impairment** (loss of hand function). Existing solutions are:
+Stroke survivors often lose both the ability to speak and the manual dexterity required for touchscreens.
 
-* **High Cognitive Load:** Survivors must hunt through hundreds of icons to find one intent.  
-* **Static:** Boards don't adapt to the user's daily routine (e.g., showing 'Breakfast' at 10:00 PM).  
-* **Expensive:** Professional eye-tracking hardware costs thousands of dollars.
+Precision Deficit: Standard UIs require pixel-perfect touch, impossible for users with motor tremors.
 
-## **🚀 The Solution: "Dignity Through Passive AI"**
+Cognitive Fatigue: Searching through static icons is exhausting.
 
-KinConnect makes the app "think" for the user:
+Cost Barrier: Traditional eye-tracking hardware (e.g., Tobii) costs upwards of $5,000.
 
-* **Semantic Time-Sensing:** Gemini 2.0 automatically moves the most relevant tiles to the top based on the time of day.  
-* **Head-Motion Navigation:** Uses a standard webcam to track head movement, allowing users to "snap" focus to buttons by simply tilting their head.  
-* **Autonomous Labeling:** Caregivers upload any photo, and the AI automatically labels and categorizes it into the communication board.
+🚀 The Solution: "KinConnect"
 
-## **🛠️ Technical Architecture**
+KinConnect turns a standard laptop webcam and the power of LLMs into a life-changing accessibility tool:
 
-| Layer | Technology | Purpose |
-| :---- | :---- | :---- |
-| **Frontend** | React 19 \+ Vite | High-performance, low-latency UI. |
-| **Intelligence** | Gemini 2.0 Flash | Semantic sorting and image labeling. |
-| **Hands-Free** | MediaPipe Face Landmarker | Head-pose navigation with "Magnet Snap" focus. |
-| **Storage** | IndexedDB (Dexie.js) | Offline-first local database for survivor data. |
-| **Accessibility** | Web Speech API | Provides voice output and emergency alerts. |
+Head-Motion "Magnet Snap": Translates 3D head pose into a magnetic cursor that "snaps" to the nearest button.
 
-## **🔧 Engineering Challenges & Solutions**
+Blink-to-Select: A deliberate 400ms blink triggers selections, removing the need for physical clicking.
 
-### **1\. The "Jitter" Problem (Smoothing)**
+Gemini 2.0 Semantic Sorter: The AI re-ranks communication tiles in real-time based on the time of day and the user's medical context.
 
-**Challenge:** Raw head-tracking data was too fast and shaky for steady button selection.
+Real-Time Caregiver Portal: Powered by Supabase, allowing caregivers to upload and label photos that appear instantly on the survivor's board.
 
-**Solution:** Implemented a **Spatial Low-Pass Filter** (Moving Average of 25 frames). This adds "weight" to the movement, ensuring the yellow focus square stays firmly on a button even if the user has minor motor tremors.
+🛠️ Technical Stack
 
-### **2\. The 429 Quota Error (Optimization)**
+Intelligence: Gemini 2.0 Flash
+Utilized for automated image labeling and contextual semantic ranking to reorganize the UI based on user needs.
 
-**Challenge:** The Gemini 2.5 API restricted requests to a small daily limit, causing frequent "AI Error" messages during development.
+Vision: MediaPipe Face Landmarker
+Employs a 478-point facial mesh to provide high-precision head-pose estimation for hands-free navigation.
 
-**Solution:** 1\. **Model Pivot:** Switched to **Gemini 2.0 Flash**, which offers 1,500 requests per day on the free tier.
+Backend: Supabase (PostgreSQL)
+Facilitates real-time data synchronization and secure storage for communication assets and user logs.
 
-2\. **Local Caching:** Implemented a localStorage cache. The app now checks for existing labels or sort-orders before calling the API, reducing server load by 80%.
+Frontend: React 19 + Ant Design
+A high-performance, accessibility-first framework designed for high-contrast and low-latency interaction.
 
-### **3\. "Discrete Snapping" Logic**
+Voice: Web Speech API
+The primary text-to-speech engine responsible for verbalizing survivor intent and emergency alerts.
 
-**Challenge:** Free-moving cursors are difficult for users with motor impairment.
+🔧 Engineering Hurdles & Milestones
 
-**Solution:** Developed a **Discrete Snap Engine**. If the head-cursor is within a specific proximity of a tile, the focus square "magnetically" snaps to that tile, correcting for human error.
+1. Signal Processing: The "Jitter" Solution
 
-## **📂 Project Structure**
+Raw webcam data is inherently noisy. We implemented a Spatial Low-Pass Filter to smooth head-tracking coordinates.
 
-* /src/hooks/useGemini.js: Logic for AI ranking and object recognition.  
-* /src/hooks/useHeadTracker.js: MediaPipe implementation with CPU-delegation for stability.  
-* /src/components/Dashboard.jsx: High-contrast Survivor board with "Focus Snap" UI.  
-* /src/components/Portal.jsx: Caregiver interface with vital simulators and tile uploader.
+The Math: $X_{smoothed} = \frac{1}{n} \sum_{i=0}^{n-1} X_{raw, i}$
+By using a moving average of 15-25 frames, we achieved a "sticky" focus square that ignores minor tremors.
 
-## **🎓 Developer Profile**
+2. Backend Migration: Supabase over Firebase
 
-**Project:** Experimental Learning Project (MARG)
+To maintain a robust free tier and utilize relational data, we migrated to Supabase. We implemented Row Level Security (RLS) policies to allow public access to the communication-tiles bucket while maintaining database integrity.
 
-**Institution:** Woxsen University, B.Tech CSE (AI/ML)
+💡 Key Learnings
 
-**Focus:** AI/ML, Computer Vision, and Accessibility Design.
+Through the development of KinConnect, the team has mastered several critical domains:
+
+Human-Computer Interaction (HCI): Designing interfaces specifically for users with limited motor control, prioritizing high-contrast visuals and "magnet-snap" navigation.
+
+Signal Processing: Implementing low-pass filters to transform raw, noisy sensor data into stable UI inputs.
+
+Agentic AI Orchestration: Learning to use LLMs (Gemini 2.0) not just for chat, but as a "logic engine" that autonomously reorganizes interfaces based on real-world time and context.
+
+Full-Stack Data Integrity: Transitioning from local-first storage to a cloud-based SQL environment (Supabase) with real-time subscriptions.
+
+Inclusive Engineering: Understanding that true accessibility requires making the app "learn the user," rather than forcing the user to learn the app.
+
+📂 Project Structure
+
+/src/hooks/useHeadTracker.js: MediaPipe tracking logic and blink detection algorithm.
+
+/src/hooks/useGemini.js: Integration with Gemini 2.0 for semantic ranking and image recognition.
+
+/src/services/supabase.js: Supabase client initialization and real-time data handlers.
+
+/src/components/Survivor/CommunicationGrid.jsx: The main high-contrast, accessible board.
+
+🎓 Academic Context
+
+This project was developed during Tensor 2.0, a 24-hour hackathon organized by Woxsen University. It demonstrates the practical application of AI/ML in the field of Healthcare Accessibility within a high-pressure, rapid-development environment.
+
+Team Members:
+
+Prabheesh Singh
+
+Nirmaan Vijay Vargi
+
+Nakshatra Vijay Vargi
+
+Ronak Kadyan
+
+Pawani Dwivedi
+
+Year: B.Tech CSE (AI/ML) 1st Year
+Location: Woxsen University, Hyderabad

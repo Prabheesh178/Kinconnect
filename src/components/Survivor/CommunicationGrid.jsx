@@ -9,7 +9,7 @@ import { useInactivity } from '../../hooks/useInactivity';
 import { useAccessibilityAudio } from '../../hooks/useAccessibilityAudio';
 import { getTimeContext } from '../../utils/timeLogic';
 
-const { Text } = Typography;
+const { Text, Title } = Typography;
 
 const CommunicationGrid = ({
     simulatedTime,
@@ -23,7 +23,12 @@ const CommunicationGrid = ({
     const displayTime = simulatedTime || new Date();
 
     // Pass simulated time to sorter
-    const { sortedTiles: tiles, loading, error } = useSmartSorter(displayTime, dueMeds);
+    const sorterResult = useSmartSorter(displayTime, dueMeds);
+    const tiles = sorterResult?.sortedTiles || [];
+    const loading = sorterResult?.loading || false;
+    const connError = sorterResult?.error || null;
+
+    // console.log("CommunicationGrid Render:", { tiles, loading, connError });
     const { playEmergencyAlert, playActionClick } = useAccessibilityAudio();
     const { speak } = useSpeech();
 
@@ -54,8 +59,19 @@ const CommunicationGrid = ({
         return <div style={{ display: 'flex', justifyContent: 'center', padding: 50 }}><Spin size="large" /></div>;
     }
 
-    if (tiles.length === 0) {
-        return <Empty description="No tiles yet. Ask a caregiver to add some!" />;
+
+
+    // ...
+
+    if (connError) {
+        return (
+            <div style={{ padding: 20, textAlign: 'center', color: 'red' }}>
+                <AlertTriangle size={48} />
+                <Title level={4} style={{ color: 'red' }}>Connection Error</Title>
+                <Text>{connError.message || "Failed to load tiles from Supabase."}</Text>
+                <div style={{ marginTop: 10 }}>Check your internet or API keys.</div>
+            </div>
+        );
     }
 
     return (
@@ -99,7 +115,7 @@ const CommunicationGrid = ({
                 </Col>
 
                 {/* 2. User Tiles */}
-                {tiles.map((tile) => (
+                {tiles && tiles.map((tile) => (
                     <Col xs={12} sm={12} md={8} lg={6} key={tile.id}>
                         <div style={{ aspectRatio: '1/1' }}>
                             <GazeButton
@@ -112,6 +128,7 @@ const CommunicationGrid = ({
                                 <TileButton
                                     label={tile.label}
                                     imageUrl={tile.imageUrl}
+                                    emoji={tile.emoji}
                                 />
                             </GazeButton>
                         </div>
